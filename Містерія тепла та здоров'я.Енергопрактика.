@@ -1,0 +1,460 @@
+// Покращена версія стилів з виправленими проблемами
+private injectEnhancedNotificationStyles(): void {
+  const { colors, spacing, typography, radius, shadows } = designSystem;
+  
+  this.styleSheet.insertRule(`
+    /* ✅ NOTIFICATION SYSTEM - Покращена версія */
+    .notification-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: var(--z-notification, 1050);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: ${spacing.sm};
+      max-width: 400px;
+    }
+    
+    .notification {
+      padding: ${spacing.md} ${spacing.lg};
+      border-radius: ${radius.md};
+      color: white;
+      font-weight: ${typography.lg.weight};
+      transform: translateX(calc(100% + 20px));
+      transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55),
+                  opacity 0.3s ease;
+      box-shadow: ${shadows.lg};
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      min-width: 300px;
+      
+      /* Accessibility */
+      role: alert;
+      aria-live: polite;
+    }
+    
+    /* ✅ Semantic notification types */
+    .notification--success {
+      background: linear-gradient(135deg, ${colors.success} 0%, #059669 100%);
+      border-left: 4px solid #047857;
+    }
+    
+    .notification--info {
+      background: linear-gradient(135deg, ${colors.primary} 0%, ${colors.primaryDark} 100%);
+      border-left: 4px solid #1e40af;
+    }
+    
+    .notification--warning {
+      background: linear-gradient(135deg, ${colors.warning} 0%, #d97706 100%);
+      border-left: 4px solid #b45309;
+    }
+    
+    .notification--error {
+      background: linear-gradient(135deg, ${colors.error} 0%, #dc2626 100%);
+      border-left: 4px solid #b91c1c;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    
+    .notification.hide {
+      transform: translateX(calc(100% + 20px));
+      opacity: 0;
+    }
+    
+    /* ✅ Progress bar для auto-dismiss */
+    .notification::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.7);
+      animation: notificationProgress var(--duration, 3s) linear;
+    }
+    
+    @keyframes notificationProgress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    
+    /* ✅ Dismiss button */
+    .notification-dismiss {
+      position: absolute;
+      top: ${spacing.xs};
+      right: ${spacing.xs};
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      transition: background 0.2s ease;
+      
+      /* Accessibility */
+      aria-label: "Закрити сповіщення";
+    }
+    
+    .notification-dismiss:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    /* ✅ HASHTAG IMPROVEMENTS */
+    .hashtag-item {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    
+    .hashtag-item:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: scale(0.95);
+    }
+    
+    /* ✅ Accessible tooltip замість ::after */
+    .hashtag-item[aria-disabled="true"] {
+      position: relative;
+    }
+    
+    .hashtag-tooltip {
+      position: absolute;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: ${colors.neutral[800]};
+      color: white;
+      padding: ${spacing.xs} ${spacing.sm};
+      border-radius: ${radius.sm};
+      font-size: ${typography.xs.size};
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.2s ease;
+      
+      /* Arrow */
+      &::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 4px solid transparent;
+        border-top-color: ${colors.neutral[800]};
+      }
+    }
+    
+    .hashtag-item:disabled:hover .hashtag-tooltip,
+    .hashtag-item:disabled:focus .hashtag-tooltip {
+      opacity: 1;
+    }
+    
+    /* ✅ Enhanced selected hashtag animation */
+    .selected-hashtag {
+      animation: hashtagSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: left center;
+    }
+    
+    @keyframes hashtagSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.8);
+      }
+      60% {
+        transform: translateX(5px) scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    
+    /* ✅ Improved counter with status indication */
+    .hashtag-counter {
+      background: ${colors.neutral[50]};
+      padding: ${spacing.xs} ${spacing.sm};
+      border-radius: ${radius.full};
+      font-variant-numeric: tabular-nums;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      position: relative;
+    }
+    
+    .hashtag-counter--warning {
+      background: ${colors.warning}15;
+      border-color: ${colors.warning}40;
+      color: ${colors.warning};
+      animation: pulse 2s infinite;
+    }
+    
+    .hashtag-counter--limit {
+      background: ${colors.error}15;
+      border-color: ${colors.error}40;
+      color: ${colors.error};
+    }
+    
+    .hashtag-counter--optimal {
+      background: ${colors.success}15;
+      border-color: ${colors.success}40;
+      color: ${colors.success};
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    /* ✅ Responsive improvements */
+    @media (max-width: 768px) {
+      .notification-container {
+        right: 15px;
+        left: 15px;
+        max-width: none;
+      }
+      
+      .notification {
+        min-width: auto;
+        transform: translateY(-100px);
+      }
+      
+      .notification.show {
+        transform: translateY(0);
+      }
+      
+      .notification.hide {
+        transform: translateY(-100px);
+      }
+    }
+    
+    /* ✅ Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      .notification {
+        transition: opacity 0.2s ease;
+        transform: none !important;
+      }
+      
+      .notification.show {
+        opacity: 1;
+      }
+      
+      .notification.hide {
+        opacity: 0;
+      }
+      
+      .selected-hashtag {
+        animation: none;
+      }
+      
+      .hashtag-counter--warning {
+        animation: none;
+      }
+      
+      .notification::after {
+        animation: none;
+        width: 0;
+      }
+    }
+    
+    /* ✅ High contrast mode support */
+    @media (prefers-contrast: high) {
+      .notification {
+        border: 2px solid;
+      }
+      
+      .hashtag-item:disabled {
+        border: 2px dashed currentColor;
+      }
+    }
+    
+    /* ✅ Dark mode improvements */
+    @media (prefers-color-scheme: dark) {
+      .hashtag-counter {
+        background: ${colors.neutral[800]};
+        color: ${colors.neutral[200]};
+      }
+      
+      .hashtag-tooltip {
+        background: ${colors.neutral[700]};
+      }
+      
+      .hashtag-tooltip::after {
+        border-top-color: ${colors.neutral[700]};
+      }
+    }
+  `);
+}
+
+// ✅ Покращений NotificationManager клас
+class NotificationManager {
+  private container: HTMLElement;
+  private notifications: Map<string, HTMLElement> = new Map();
+  private maxNotifications = 3;
+  
+  constructor() {
+    this.container = this.createContainer();
+  }
+  
+  private createContainer(): HTMLElement {
+    let container = document.querySelector('.notification-container') as HTMLElement;
+    
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'notification-container';
+      container.setAttribute('aria-live', 'polite');
+      container.setAttribute('aria-label', 'Системні сповіщення');
+      document.body.appendChild(container);
+    }
+    
+    return container;
+  }
+  
+  show(
+    message: string, 
+    type: 'success' | 'info' | 'warning' | 'error' = 'info',
+    options: {
+      duration?: number;
+      persistent?: boolean;
+      id?: string;
+    } = {}
+  ): string {
+    const {
+      duration = 3000,
+      persistent = false,
+      id = Date.now().toString()
+    } = options;
+    
+    // Видаляємо старі сповіщення якщо досягнуто ліміт
+    if (this.notifications.size >= this.maxNotifications) {
+      const oldestId = Array.from(this.notifications.keys())[0];
+      this.remove(oldestId);
+    }
+    
+    const notification = this.createNotification(message, type, id, duration, persistent);
+    this.notifications.set(id, notification);
+    this.container.appendChild(notification);
+    
+    // Trigger animation
+    requestAnimationFrame(() => {
+      notification.classList.add('show');
+    });
+    
+    // Auto dismiss
+    if (!persistent && duration > 0) {
+      setTimeout(() => this.remove(id), duration);
+    }
+    
+    return id;
+  }
+  
+  private createNotification(
+    message: string, 
+    type: string, 
+    id: string, 
+    duration: number,
+    persistent: boolean
+  ): HTMLElement {
+    const notification = document.createElement('div');
+    notification.className = `notification notification--${type}`;
+    notification.setAttribute('role', 'alert');
+    notification.setAttribute('aria-live', 'polite');
+    notification.dataset.notificationId = id;
+    
+    if (!persistent) {
+      notification.style.setProperty('--duration', `${duration}ms`);
+    }
+    
+    const content = document.createElement('div');
+    content.className = 'notification-content';
+    content.textContent = message;
+    
+    const dismissButton = document.createElement('button');
+    dismissButton.className = 'notification-dismiss';
+    dismissButton.innerHTML = '×';
+    dismissButton.setAttribute('aria-label', 'Закрити сповіщення');
+    dismissButton.addEventListener('click', () => this.remove(id));
+    
+    notification.appendChild(content);
+    notification.appendChild(dismissButton);
+    
+    return notification;
+  }
+  
+  remove(id: string): void {
+    const notification = this.notifications.get(id);
+    if (!notification) return;
+    
+    notification.classList.remove('show');
+    notification.classList.add('hide');
+    
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+      this.notifications.delete(id);
+    }, 300);
+  }
+  
+  clear(): void {
+    Array.from(this.notifications.keys()).forEach(id => this.remove(id));
+  }
+}
+
+// ✅ Покращений HashtagCounter клас
+class HashtagCounter {
+  private element: HTMLElement;
+  private current = 0;
+  private max = 8;
+  
+  constructor(element: HTMLElement, max = 8) {
+    this.element = element;
+    this.max = max;
+    this.update(0);
+  }
+  
+  update(current: number): void {
+    this.current = current;
+    this.element.textContent = `${current}/${this.max}`;
+    
+    // Remove all status classes
+    this.element.classList.remove('hashtag-counter--warning', 'hashtag-counter--limit', 'hashtag-counter--optimal');
+    
+    // Add appropriate status class
+    if (current >= this.max) {
+      this.element.classList.add('hashtag-counter--limit');
+      this.element.setAttribute('aria-label', `Досягнуто максимум хештегів: ${current} з ${this.max}`);
+    } else if (current >= this.max * 0.8) {
+      this.element.classList.add('hashtag-counter--warning');
+      this.element.setAttribute('aria-label', `Близько до ліміту: ${current} з ${this.max} хештегів`);
+    } else if (current >= 3) {
+      this.element.classList.add('hashtag-counter--optimal');
+      this.element.setAttribute('aria-label', `Оптимальна кількість: ${current} з ${this.max} хештегів`);
+    } else {
+      this.element.setAttribute('aria-label', `Поточна кількість: ${current} з ${this.max} хештегів`);
+    }
+  }
+  
+  isAtLimit(): boolean {
+    return this.current >= this.max;
+  }
+  
+  getStatus(): 'empty' | 'few' | 'optimal' | 'warning' | 'limit' {
+    if (this.current === 0) return 'empty';
+    if (this.current < 3) return 'few';
+    if (this.current < this.max * 0.8) return 'optimal';
+    if (this.current < this.max) return 'warning';
+    return 'limit';
+  }
+}
+
+// ✅ Інтеграція з існуючою системою
+const notificationManager = new NotificationManager();
+
+// Exports для використання в основному коді
+export { NotificationManager, HashtagCounter };
